@@ -50,7 +50,7 @@ class State:
 		self.silence = False
 		self.tempsilence = False
 		self.key_handlers = []
-		self.config = configparser.ConfigParser()
+		self.config = configparser.ConfigParser(interpolation=None)
 		self.config['speech'] = {'process_symbols': 'false', 'key_echo': True, 'cursor_tracking': True,
 		"line_pause": True, 'repeated_symbols': 'false', 'repeated_symbols_values': '-=!#'}
 		self.config['symbols'] = {}
@@ -937,6 +937,7 @@ def handle_sigwinch(*args):
 	os.write(signal_pipe[1], b'w')
 
 keymap = {
+	b'\x1b\\': sendline,
 	b'\x1bi': lambda: sayline(state.revy),
 	b'\x1bu': prevline,
 	b'\x1bo': nextline,
@@ -950,15 +951,15 @@ keymap = {
 	b'\x1b.': nextchar,
 	b'\x1bU': topOfScreen,
 	b'\x1bO': bottomOfScreen,
-	b'\x1bM': startOfLine,
-	b'\x1b>': endOfLine,
+	b'\x1b[': startOfLine,
+	b'\x1b]': endOfLine,
 	# For the Hungarian keyboard layout
 	b'\x1b:': endOfLine,
-	b'\x1bc': config,
-	b'\x1bq': handle_silence,
-	b'\x1br': handle_clipboard,
-	b'\x1bv': copy_mode,
-	b'\x1bx': silence,
+	b'\x1bC': config,
+	b'\x1bQ': handle_silence,
+	b'\x1bR': handle_clipboard,
+	b'\x1bV': copy_mode,
+	b'\x1bX': silence,
 	b'\x08': handle_backspace,
 	b'\x7f': handle_backspace,
 	b'\x1b[3~': handle_delete,
